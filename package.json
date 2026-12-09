@@ -1,0 +1,12 @@
+{
+  "name": "raspaonline",
+  "private": true,
+  "description": "Ponto de entrada para deploy: a aplicação está em bet-platform/",
+  "scripts": {
+    "build": "npm --prefix bet-platform ci --omit=dev",
+    "start": "npm --prefix bet-platform start"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
