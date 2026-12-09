@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>BetPro - Apostas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0f1419;color:#fff;display:flex;flex-direction:column;height:100vh}
+/* MENU SUPERIOR */
+.top{height:60px;background:#1a222c;display:flex;align-items:center;padding:0 15px;justify-content:space-between}
+.logo{font-size:22px;font-weight:bold;color:#00c853}
+.top-right{display:flex;gap:10px;align-items:center}
+.saldo{background:#222f3a;padding:8px 12px;border-radius:20px}
+.btn{padding:8px 16px;border-radius:20px;border:none;cursor:pointer;font-weight:bold}
+.btn-entrar{background:#00c853;color:#fff}
+.btn-bilhete{background:#333;font-size:18px;padding:8px 12px}
+/* LAYOUT */
+.main{flex:1;display:flex;overflow:hidden}
+.left{width:220px;background:#161d25;overflow-y:auto;padding:15px}
+.right{width:300px;background:#161d25;padding:15px;overflow-y:auto}
+.center{flex:1;overflow-y:auto;padding:15px}
+.menu-item{padding:10px;cursor:pointer;border-radius:8px;margin-bottom:5px}
+.menu-item:hover,.menu-item.ativo{background:#00c853}
+.liga{padding:8px 10px;cursor:pointer}
+.evento{background:#1e2833;padding:15px;border-radius:10px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between}
+.odds{display:flex;gap:5px}
+.odd{background:#00c853;padding:8px 12px;border-radius:6px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+.modal-box{background:#1e2833;padding:25px;border-radius:12px;width:350px}
+.modal-box input{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:none}
+.tabs{display:flex;gap:10px;margin-bottom:15px}
+.tab{flex:1;padding:10px;text-align:center;background:#333;cursor:pointer;border-radius:8px}
+.tab.ativo{background:#00c853}
+/* CAMPO 2D */
+.campo{width:100%;height:180px;background:#2e7d32;border-radius:10px;position:relative;border:3px solid #fff;margin:10px 0}
+.campo::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}
+.bola{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;left:60%;top:45%;transition:.5s}
+.live-box{background:#000;height:220px;display:flex;align-items:center;justify-content:center;border-radius:10px;margin:10px 0;font-size:18px}
+</style>
+</head>
+<body>
+
+<!-- TOPO -->
+<div class="top">
+  <div class="logo">⚽ BETPRO</div>
+  <div class="top-right">
+    <div class="saldo">Saldo: <b id="saldo">€0.00</b></div>
+    <button class="btn btn-bilhete" onclick="abrirApostas()">🎫</button>
+    <button class="btn btn-entrar" onclick="abrirLogin()">Entrar</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- ESQUERDA -->
+  <div class="left">
+    <div class="menu-item ativo" onclick="mostrarPagina('desporto')">⚽ Desporto</div>
+    <div class="menu-item" onclick="mostrarPagina('favoritos')">⭐ Favoritos</div>
+    <div style="margin:15px 0 5px;color:#888">🌍 EUROPEU</div>
+    <div class="liga" onclick="filtrarLiga('Champions League')">🏆 Champions League</div>
+    <div class="liga" onclick="filtrarLiga('Premier League')">🏴 Premier League</div>
+    <div class="liga" onclick="filtrarLiga('La Liga')">🇪🇸 La Liga</div>
+    <div class="liga" onclick="filtrarLiga('Serie A')">🇮🇹 Serie A</div>
+    <div class="liga" onclick="filtrarLiga('Primeira Liga')">🇵🇹 Primeira Liga</div>
+    <div class="menu-item" onclick="mostrarPagina('casino')">🎰 Casino</div>
+    <div class="menu-item" onclick="mostrarPagina('promocao')">🎁 Promoção</div>
+    <div class="menu-item" onclick="mostrarPagina('perfil')">👤 Perfil</div>
+  </div>
+
+  <!-- CENTRO -->
+  <div class="center" id="centro"></div>
+
+  <!-- DIREITA - BOLETIM -->
+  <div class="right">
+    <h3>🎫 Boletim de Apostas</h3>
+    <div id="boletim"><p style="color:#888;margin-top:10px">Clica numa odd para adicionar</p></div>
+    <div style="margin-top:15px">
+      <input id="valorAposta" type="number" min="0.01" step="0.01" placeholder="Valor €" style="width:100%;padding:10px;border-radius:6px;border:none">
+      <button class="btn btn-entrar" style="width:100%;margin-top:10px" onclick="fazerAposta()">Apostar Agora</button>
+    </div>
+    <hr style="margin:15px 0;border-color:#333">
+    <h4>🔥 Ideias que adicionei para ti:</h4>
+    <p style="font-size:13px;color:#aaa;margin-top:8px">• Cash Out parcial<br>• Bet Builder<br>• Multis / Combinadas<br>• Odds Boost do dia<br>• Notificações de golos</p>
+  </div>
+</div>
+
+<!-- MODAL LOGIN / REGISTO -->
+<div class="modal" id="modalLogin">
+  <div class="modal-box">
+    <div class="tabs">
+      <div class="tab ativo" id="tabLogin" onclick="trocarTab('login')">Login</div>
+      <div class="tab" id="tabReg" onclick="trocarTab('registo')">Registo</div>
+    </div>
+    <div id="formLogin">
+      <input placeholder="Email"><input type="password" placeholder="Password">
+      <button class="btn btn-entrar" style="width:100%" onclick="fecharLogin()">Entrar</button>
+    </div>
+    <div id="formReg" style="display:none">
+      <input placeholder="Nome"><input placeholder="Email"><input type="password" placeholder="Password">
+      <button class="btn btn-entrar" style="width:100%" onclick="fecharLogin()">Criar Conta</button>
+    </div>
+    <button onclick="fecharLogin()" style="background:none;border:none;color:#888;margin-top:10px;cursor:pointer;width:100%">Fechar</button>
+  </div>
+</div>
+
+<script>
+let eventos=[], boletimSel=null, filtro='', animBola=null;
+async function load(){
+  eventos = await (await fetch('/api/eventos')).json();
+  let u = await (await fetch('/api/user')).json();
+  document.getElementById('saldo').innerText = '€'+u.saldo.toFixed(2);
+  mostrarPagina('desporto');
+}
+function mostrarPagina(pag){
+  clearInterval(animBola);
+  const c = document.getElementById('centro');
+  if(pag==='desporto'){
+    let lista = eventos.filter(e=>!filtro || e.liga===filtro);
+    c.innerHTML = `<h2>⚽ Desporto ${filtro?'- '+filtro:''} <button onclick="filtro='';mostrarPagina('desporto')" style="background:#333;color:#fff;border:none;padding:5px 10px;border-radius:10px;cursor:pointer">Limpar</button></h2><br>` + lista.map(e=>`
+    <div class="evento" onclick="abrirEvento(${e.id})">
+      <div><b>${e.liga}</b><br>${e.casa} vs ${e.fora}<br><small>${e.live? '🔴 LIVE '+e.minuto+' - '+e.placar : e.hora}</small></div>
+      <div class="odds">
+        <div class="odd" onclick="event.stopPropagation();selecionar('${e.casa}',${e.odds.casa},${e.id})">${e.odds.casa}</div>
+        <div class="odd" onclick="event.stopPropagation();selecionar('Empate',${e.odds.empate},${e.id})">${e.odds.empate}</div>
+        <div class="odd" onclick="event.stopPropagation();selecionar('${e.fora}',${e.odds.fora},${e.id})">${e.odds.fora}</div>
+      </div>
+    </div>`).join('');
+  }
+  if(pag==='casino') c.innerHTML = `<h2>🎰 Casino</h2><br><div style="display:flex;gap:10px"><div style="background:#1e2833;padding:30px;border-radius:10px">🎰 Slots</div><div style="background:#1e2833;padding:30px;border-radius:10px">🃏 Blackjack</div><div style="background:#1e2833;padding:30px;border-radius:10px">🎡 Roleta</div></div>`;
+  if(pag==='promocao') c.innerHTML = `<h2>🎁 Promoções</h2><br><div style="background:#00c853;padding:20px;border-radius:10px"><b>Bónus 100% até €100</b><br>Primeiro depósito duplicado!</div>`;
+  if(pag==='perfil') c.innerHTML = `<h2>👤 Perfil</h2><br>Nome: Utilizador Demo<br>Email: demo@betpro.pt<br>Verificação: ✅ Verificado`;
+  if(pag==='favoritos') c.innerHTML = `<h2>⭐ Favoritos</h2><p>Adiciona jogos aos favoritos clicando na ⭐</p>`;
+}
+function filtrarLiga(l){ filtro=l; mostrarPagina('desporto'); }
+function selecionar(mercado, odd, id){
+  boletimSel={mercado, odd, id};
+  document.getElementById('boletim').innerHTML = `<b>${mercado}</b><br>Odd: ${odd} | Evento #${id}`;
+}
+async function fazerAposta(){
+  if(!boletimSel) return alert('Escolhe uma odd primeiro');
+  let valor = parseFloat(document.getElementById('valorAposta').value);
+  if(!(valor>0)) return alert('Indica um valor válido');
+  let r = await (await fetch('/api/apostar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventoId:boletimSel.id, mercado:boletimSel.mercado, odd:boletimSel.odd, valor})})).json();
+  if(r.erro) alert(r.erro); else { alert('Aposta feita! Ganho potencial: €'+r.aposta.ganhoPotencial); load(); }
+}
+function abrirEvento(id){
+  clearInterval(animBola);
+  let e = eventos.find(x=>x.id===id);
+  document.getElementById('centro').innerHTML = `
+  <button onclick="mostrarPagina('desporto')">← Voltar</button>
+  <h2 style="margin:10px 0">${e.casa} ${e.placar} ${e.fora} ${e.live?'🔴 LIVE '+e.minuto:''}</h2>
+  <div class="live-box">📺 STREAMING AO VIVO<br><small style="font-size:12px">Player de vídeo aqui - integra com API de streaming</small></div>
+  <div class="campo"><div class="bola" id="bola"></div></div>
+  <h3>📊 Estatísticas</h3>
+  <p>Posse: 58% - 42% | Remates: 12 - 5 | Cantos: 6 - 2</p>
+  <h3 style="margin-top:15px">🎯 Mercados</h3>
+  <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+    <div class="odd" onclick="selecionar('Casa',${e.odds.casa},${e.id})">1 - ${e.odds.casa}</div>
+    <div class="odd" onclick="selecionar('Empate',${e.odds.empate},${e.id})">X - ${e.odds.empate}</div>
+    <div class="odd" onclick="selecionar('Fora',${e.odds.fora},${e.id})">2 - ${e.odds.fora}</div>
+    <div class="odd" onclick="selecionar('Over 2.5',1.90,${e.id})">Over 2.5 - 1.90</div>
+    <div class="odd" onclick="selecionar('Ambas Marcam',1.75,${e.id})">BTTS - 1.75</div>
+  </div>`;
+  // Animar bola no campo 2D
+  animBola = setInterval(()=>{ let b=document.getElementById('bola'); if(b){ b.style.left=(20+Math.random()*60)+'%'; b.style.top=(20+Math.random()*60)+'%'; } },1500);
+}
+function abrirApostas(){
+  clearInterval(animBola);
+  document.getElementById('centro').innerHTML = `<h2>🎫 Minhas Apostas</h2>
+  <div style="display:flex;gap:10px;margin:15px 0">
+    <div class="odd">Em Aberto</div><div class="odd">Resolvidos</div><div class="odd">Cash Out</div><div class="odd">Anulada</div>
+  </div>
+  <p>Carrega as tuas apostas aqui via API /api/user</p>`;
+}
+function abrirLogin(){ document.getElementById('modalLogin').style.display='flex'; }
+function fecharLogin(){ document.getElementById('modalLogin').style.display='none'; }
+function trocarTab(t){
+  document.getElementById('tabLogin').classList.toggle('ativo', t==='login');
+  document.getElementById('tabReg').classList.toggle('ativo', t==='registo');
+  document.getElementById('formLogin').style.display = t==='login'?'block':'none';
+  document.getElementById('formReg').style.display = t==='registo'?'block':'none';
+}
+load();
+</script>
+</body>
+</html>
